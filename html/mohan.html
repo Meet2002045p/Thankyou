@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Thank You</title>
+
+    <!-- Google Fonts -->
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Quicksand:wght@300..700&display=swap" rel="stylesheet"> -->
+
+    <style>
+        /* ---------- CSS (birthday-thankyou.css) ---------- */
+        * { box-sizing: border-box; }
+
+        h1, p { font-family: "Quicksand", sans-serif; font-optical-sizing: auto; }
+        h1 { font-weight: 200; }
+
+        body { margin: 0; }
+
+        .container {
+            background-color: #f0f8ff;
+            transition: background-color 2s linear;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container.bg-open { background-color: #add8e6; }
+
+        .instruction {
+            position: absolute;
+            font-size: 1.6rem;
+            color: rgba(0,128,0,.554);
+            top: 36%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .confetti-container {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .cake {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            text-align: center;
+            transform: translate(-50%, -50%);
+            transition: transform 2s;
+            z-index: 1;
+            cursor: pointer;
+        }
+        .cake > img {
+            width: 50px;
+            height: auto;
+            animation: beat 2s ease-in-out infinite running;
+        }
+
+        .message {
+            padding: 25px;
+            background-color: #eee;
+            font-family: "Quicksand", serif;
+            font-optical-sizing: auto;
+            font-size: clamp(16px,10vw,17px);
+            text-align: justify;
+            line-height: 1.5em;
+            width: 80%;
+            max-width: 550px;
+            height: 78%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            animation: openmsg 2s linear paused forwards;
+            box-shadow: 0 10px 20px rgba(0,0,0,.19), 0 6px 6px rgba(0,0,0,.23);
+            border-radius: 5px;
+            overflow: auto;
+            scrollbar-width: none;
+        }
+        .message::-webkit-scrollbar { display: none; }
+
+        .message .sincere {
+            text-align: left;
+            font-family: "Cinzel", serif;
+            font-size: 14px;
+            line-height: 1.2em;
+        }
+        .message .sincere p { margin: 0; }
+
+        /* Animations */
+        @keyframes beat {
+            0%,100% { width: 50px; }
+            25%,75% { width: 58px; }
+            30%,60% { width: 45px; }
+        }
+        @keyframes openmsg {
+            from { height:0; padding:0 20px; }
+            to   { height:75%; padding:20px; }
+        }
+        @keyframes cakeMove {
+            from { top:50%; transform:translate(-50%,-50%); }
+            to   { top:85%; transform:translate(-50%,0); }
+        }
+
+        /* Helper classes (added/removed by JS) */
+        .openNor   { animation-direction:normal; animation-play-state:running; }
+        .closeNor  { animation-direction:reverse; animation-play-state:running; }
+        .no-anim   { animation:none; }
+        .closed    { height:0; padding:0 20px; }
+        .openCake  { animation:cakeMove 2s linear running forwards; }
+        .closeCake { animation:cakeMove 2s linear reverse forwards; }
+        .openedCake{ top:85%; transform:translate(-50%,0); }
+        .beating > img { animation:beat 2s ease-in-out infinite running; }
+        /* --------------------------------------------------- */
+    </style>
+</head>
+<body>
+
+    <!-- Confetti layer (must be first) -->
+    <div class="confetti-container"></div>
+
+   
+
+    <div class="container" id="container">
+        <!-- Clickable label (triggers hidden checkbox) -->
+        <label for="messageState">
+            <p class="instruction">Click the Heart!</p>
+            <div class="cake" id="cake">
+                
+                <img src="meet.png">
+            </div>
+        </label>
+
+        <!-- Hidden checkbox that drives open/close -->
+        <input id="messageState" type="checkbox" style="display:none">
+
+        <div class="message closed no-anim" id="message">
+            <h1 style="font-family:'Cinzel',serif;font-size:40px;letter-spacing:1.2px;">Dear [Name],</h1>
+            <p>
+                <span>&emsp;Thank you so much for wishing me a happy birthday! Your kind words made my day even more special. It's friends like you that make life brighter and more fun.</span><br><br>
+                <span>&emsp;I appreciate you taking the time to think of me. Let's catch up soon and celebrate together!</span>
+            </p>
+            <br>
+            <div class="sincere">
+                <p style="font-weight:bold;">With Gratitude,</p>
+                <p>Your Friend</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ---------- JavaScript (birthday-thankyou.js – no jQuery) ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Prompt for name
+            const userName = prompt('Please enter your name:');
+            if (userName && userName.trim()) {
+                document.querySelector('#message h1').textContent = `Dear ${userName.trim()},`;
+            }
+
+            const $msg   = document.getElementById('message');
+            const $cake  = document.getElementById('cake');
+            const $cont  = document.getElementById('container');
+            const $check = document.getElementById('messageState');
+
+            // 2. Confetti generator
+            function createConfetti() {
+                const container = document.querySelector('.confetti-container');
+                const colors = ['#ff6b6b','#4ecdc4','#45b7d1','#f9ca24','#f0932b','#eb4d4b','#6c5ce7'];
+                const total = 140;
+                const maxDur = 3500;
+
+                for (let i = 0; i < total; i++) {
+                    const piece = document.createElement('div');
+                    piece.style.position = 'absolute';
+                    piece.style.width = (Math.random()*8+5) + 'px';
+                    piece.style.height = piece.style.width;
+                    piece.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                    piece.style.left = Math.random()*window.innerWidth + 'px';
+                    piece.style.top = '-15px';
+                    piece.style.transform = `rotate(${Math.random()*360}deg)`;
+                    piece.style.opacity = Math.random()*0.6 + 0.4;
+                    piece.style.pointerEvents = 'none';
+                    container.appendChild(piece);
+
+                    const anim = piece.animate(
+                        [
+                            { top: '-15px', transform: `rotate(${Math.random()*360}deg)` },
+                            { top: window.innerHeight + 20 + 'px', transform: `rotate(${Math.random()*720}deg)` }
+                        ],
+                        {
+                            duration: Math.random()*maxDur + 1000,
+                            easing: 'cubic-bezier(0,0,0.58,1)',
+                            delay: Math.random()*300
+                        }
+                    );
+                    anim.onfinish = () => piece.remove();
+                }
+            }
+
+            // 3. Checkbox change handler
+            $check.addEventListener('change', () => {
+                // reset classes
+                $msg.classList.remove('openNor','closeNor','closed','no-anim');
+                $cake.classList.remove('openCake','closeCake','openedCake','beating');
+
+                if ($check.checked) {
+                    // ---- OPEN ----
+                    $msg.classList.add('openNor');
+                    $cake.classList.add('openCake');
+                    $cont.classList.add('bg-open');
+                    createConfetti();
+                } else {
+                    // ---- CLOSE ----
+                    $msg.classList.add('closeNor');
+                    $cake.classList.add('closeCake');
+                    $cont.classList.remove('bg-open');
+                }
+            });
+
+            // 4. Animation-end cleanup
+            $msg.addEventListener('animationend', () => {
+                if ($msg.classList.contains('closeNor')) $msg.classList.add('closed');
+                $msg.classList.remove('openNor','closeNor');
+                $msg.classList.add('no-anim');
+            });
+
+            $cake.addEventListener('animationend', () => {
+                if (!$cake.classList.contains('closeCake')) {
+                    $cake.classList.add('openedCake','beating');
+                } else {
+                    $cake.classList.remove('beating');
+                    $cake.classList.add('no-anim');
+                }
+                $cake.classList.remove('openCake','closeCake');
+            });
+        });
+        /* ---------------------------------------------------------------- */
+    </script>
+</body>
+</html>
